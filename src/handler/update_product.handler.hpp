@@ -18,16 +18,16 @@ static void update_product(node *bst, node *avl)
     return;
   }
 
-  string code = input_string("Masukkan Kode: ");
-  node *curr = get_by_code_avl(avl, code);
+  int id = input_int("Masukkan ID: ");
+  node *curr = get_by_id_avl(avl, id);
 
   if (curr == nullptr)
   {
-    cout << "\nKomponen kode '" << code << "' tidak ditemukan.\n";
+    cout << "\nKomponen ID '" << id << "' tidak ditemukan.\n";
     return;
   }
 
-  cout << "\nData Saat Ini (" << curr->data.code << "):\n";
+  cout << "\nData Saat Ini (ID: " << curr->data.id << "):\n";
   cout << "Nama     : " << curr->data.name << "\n";
   cout << "Kategori : " << curr->data.category << "\n";
   cout << "Harga    : " << curr->data.price << "\n";
@@ -38,8 +38,8 @@ static void update_product(node *bst, node *avl)
   int price = input_int_opt("Harga baru    : ");
   int stock = input_int_opt("Stok baru     : ");
 
-  bool ok_bst = update_bst(bst, code, name, category, price, stock);
-  bool ok_avl = update_avl(avl, code, name, category, price, stock);
+  bool ok_bst = update_bst(bst, id, name, category, price, stock);
+  bool ok_avl = update_avl(avl, id, name, category, price, stock);
 
   if (!ok_bst || !ok_avl)
   {

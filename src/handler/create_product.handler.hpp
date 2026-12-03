@@ -12,19 +12,12 @@ static void create_product(node *&bst, node *&avl)
 {
   cout << "\n[ Tambah Komponen ]\n\n";
 
-  string code = input_string("Kode     : ");
-  if (get_by_code_avl(avl, code) != nullptr)
-  {
-    cout << "\nKode '" << code << "' sudah terdaftar.\n";
-    return;
-  }
-
   string name = input_string("Nama     : ");
   string category = input_string("Kategori : ");
   int price = input_int("Harga    : ");
   int stock = input_int("Stok     : ");
 
-  product p(create_id(), code, name, category, price, stock);
+  product p(create_id(), name, category, price, stock);
 
   try
   {

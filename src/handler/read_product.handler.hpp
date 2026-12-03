@@ -15,7 +15,6 @@ static void print_row(const product &p)
 {
   cout << left
        << setw(6) << p.id
-       << setw(12) << p.code
        << setw(32) << p.name
        << setw(16) << p.category
        << setw(14) << p.price
@@ -27,13 +26,12 @@ static void print_header()
 {
   cout << left
        << setw(6) << "ID"
-       << setw(12) << "Kode"
        << setw(32) << "Nama Komponen"
        << setw(16) << "Kategori"
        << setw(14) << "Harga"
        << setw(8) << "Stok"
        << "\n";
-  cout << string(88, '-') << "\n";
+  cout << string(76, '-') << "\n";
 }
 
 static void display_inorder(node *n, int &count)
@@ -71,7 +69,7 @@ static void select_all(node *bst, node *avl)
     print_header();
     int count = 0;
     display_inorder(bst, count);
-    cout << string(88, '-') << "\n";
+    cout << string(76, '-') << "\n";
     cout << "Total: " << count << " komponen\n";
     return;
   }
@@ -82,7 +80,7 @@ static void select_all(node *bst, node *avl)
     print_header();
     int count = 0;
     display_inorder(avl, count);
-    cout << string(88, '-') << "\n";
+    cout << string(76, '-') << "\n";
     cout << "Total: " << count << " komponen\n";
     return;
   }
@@ -100,17 +98,16 @@ static void select(node *bst, node *avl)
     return;
   }
 
-  string code = input_string("Masukkan Kode: ");
-  node *target = get_by_code_avl(avl, code);
+  int id = input_int("Masukkan ID: ");
+  node *target = get_by_id_avl(avl, id);
 
   if (target == nullptr)
   {
-    cout << "\nKomponen kode '" << code << "' tidak ditemukan.\n";
+    cout << "\nKomponen ID '" << id << "' tidak ditemukan.\n";
     return;
   }
 
   cout << "\nID       : " << target->data.id << "\n";
-  cout << "Kode     : " << target->data.code << "\n";
   cout << "Nama     : " << target->data.name << "\n";
   cout << "Kategori : " << target->data.category << "\n";
   cout << "Harga    : Rp" << target->data.price << "\n";

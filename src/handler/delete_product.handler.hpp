@@ -18,19 +18,19 @@ static void delete_product(node *&bst, node *&avl)
     return;
   }
 
-  string code = input_string("Masukkan Kode: ");
-  node *curr = get_by_code_avl(avl, code);
+  int id = input_int("Masukkan ID: ");
+  node *curr = get_by_id_avl(avl, id);
 
   if (curr == nullptr)
   {
-    cout << "\nKomponen kode '" << code << "' tidak ditemukan.\n";
+    cout << "\nKomponen ID '" << id << "' tidak ditemukan.\n";
     return;
   }
 
-  bst = delete_bst(bst, code);
-  avl = delete_avl(avl, code);
+  bst = delete_bst(bst, id);
+  avl = delete_avl(avl, id);
 
-  cout << "\nKomponen (" << code << ") berhasil dihapus dari BST dan AVL.\n";
+  cout << "\nKomponen (ID: " << id << ") berhasil dihapus dari BST dan AVL.\n";
 }
 
 #endif

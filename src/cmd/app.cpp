@@ -13,8 +13,8 @@ using std::cout;
 static void print_menu()
 {
   cout << "\n--- Inventaris Komputer (BST & AVL Tree) ---\n";
-  cout << "1. Tambah Komponen\n";
-  cout << "2. Tampilkan Komponen\n";
+  cout << "1. Tampilkan Komponen\n";
+  cout << "2. Tambah Komponen\n";
   cout << "3. Cari Komponen\n";
   cout << "4. Perbarui Komponen\n";
   cout << "5. Hapus Komponen\n";
@@ -44,13 +44,13 @@ int main()
 
     if (opt == 1)
     {
-      create_product(bst, avl);
+      select_all(bst, avl);
       continue;
     }
 
     if (opt == 2)
     {
-      select_all(bst, avl);
+      create_product(bst, avl);
       continue;
     }
 
