@@ -10,27 +10,27 @@ using std::endl;
 using std::string;
 using std::vector;
 
-product make_product(int id, const string &code, const string &name = "Prod", int price = 1000, int stock = 10)
+product make_product(int id, const string &name = "Prod", int price = 1000, int stock = 10)
 {
-  return product(id, code, name, "TestCat", price, stock);
+  return product(id, name, "TestCat", price, stock);
 }
 
-void collect_codes(node *root, vector<string> &codes)
+void collect_ids(node *root, vector<int> &ids)
 {
   if (!root)
     return;
-  collect_codes(root->left, codes);
-  codes.push_back(root->data.code);
-  collect_codes(root->right, codes);
+  collect_ids(root->left, ids);
+  ids.push_back(root->data.id);
+  collect_ids(root->right, ids);
 }
 
-bool is_sorted_code(node *root)
+bool is_sorted_id(node *root)
 {
-  vector<string> codes;
-  collect_codes(root, codes);
-  for (size_t i = 1; i < codes.size(); ++i)
+  vector<int> ids;
+  collect_ids(root, ids);
+  for (size_t i = 1; i < ids.size(); ++i)
   {
-    if (compare_code(codes[i - 1], codes[i]) >= 0)
+    if (ids[i - 1] >= ids[i])
       return false;
   }
   return true;
@@ -46,41 +46,30 @@ bool is_balanced_avl(node *root)
   return is_balanced_avl(root->left) && is_balanced_avl(root->right);
 }
 
-void test_compare_code()
-{
-  cout << "Testing compare_code()... ";
-  assert(compare_code("A", "AA") < 0);
-  assert(compare_code("AA", "A") > 0);
-  assert(compare_code("CPU", "RAM-001") < 0);
-  assert(compare_code("CPU-001", "CPU-002") < 0);
-  assert(compare_code("CPU-001", "CPU-001") == 0);
-  cout << "PASSED" << endl;
-}
-
 void test_bst()
 {
   cout << "Testing Pure BST... ";
   node *root = nullptr;
-  root = insert_bst(root, make_product(1, "A01"));
-  root = insert_bst(root, make_product(2, "B01"));
-  root = insert_bst(root, make_product(3, "C01"));
+  root = insert_bst(root, make_product(1, "A"));
+  root = insert_bst(root, make_product(2, "B"));
+  root = insert_bst(root, make_product(3, "C"));
 
-  assert(root->data.code == "A01");
-  assert(root->right->data.code == "B01");
-  assert(root->right->right->data.code == "C01");
+  assert(root->data.id == 1);
+  assert(root->right->data.id == 2);
+  assert(root->right->right->data.id == 3);
   assert(get_height_bst(root) == 3);
-  assert(is_sorted_code(root));
+  assert(is_sorted_id(root));
 
-  node *found = get_by_code_bst(root, "B01");
-  assert(found != nullptr && found->data.code == "B01");
+  node *found = get_by_id_bst(root, 2);
+  assert(found != nullptr && found->data.id == 2);
 
-  bool ok = update_bst(root, "B01", "New BST Name");
+  bool ok = update_bst(root, 2, "New BST Name");
   assert(ok);
-  assert(get_by_code_bst(root, "B01")->data.name == "New BST Name");
+  assert(get_by_id_bst(root, 2)->data.name == "New BST Name");
 
-  root = delete_bst(root, "B01");
-  assert(get_by_code_bst(root, "B01") == nullptr);
-  assert(root->right->data.code == "C01");
+  root = delete_bst(root, 2);
+  assert(get_by_id_bst(root, 2) == nullptr);
+  assert(root->right->data.id == 3);
   assert(get_height_bst(root) == 2);
   cout << "PASSED" << endl;
 }
@@ -89,28 +78,28 @@ void test_avl()
 {
   cout << "Testing AVL Tree... ";
   node *root = nullptr;
-  root = insert_avl(root, make_product(1, "A01"));
-  root = insert_avl(root, make_product(2, "B01"));
-  root = insert_avl(root, make_product(3, "C01"));
+  root = insert_avl(root, make_product(1, "A"));
+  root = insert_avl(root, make_product(2, "B"));
+  root = insert_avl(root, make_product(3, "C"));
 
-  assert(root->data.code == "B01");
-  assert(root->left->data.code == "A01");
-  assert(root->right->data.code == "C01");
+  assert(root->data.id == 2);
+  assert(root->left->data.id == 1);
+  assert(root->right->data.id == 3);
   assert(get_height_avl(root) == 2);
   assert(is_balanced_avl(root));
-  assert(is_sorted_code(root));
+  assert(is_sorted_id(root));
 
-  node *found = get_by_code_avl(root, "B01");
-  assert(found != nullptr && found->data.code == "B01");
+  node *found = get_by_id_avl(root, 2);
+  assert(found != nullptr && found->data.id == 2);
 
-  bool ok = update_avl(root, "B01", "New AVL Name");
+  bool ok = update_avl(root, 2, "New AVL Name");
   assert(ok);
-  assert(get_by_code_avl(root, "B01")->data.name == "New AVL Name");
+  assert(get_by_id_avl(root, 2)->data.name == "New AVL Name");
 
-  root = delete_avl(root, "B01");
-  assert(get_by_code_avl(root, "B01") == nullptr);
+  root = delete_avl(root, 2);
+  assert(get_by_id_avl(root, 2) == nullptr);
   assert(is_balanced_avl(root));
-  assert(is_sorted_code(root));
+  assert(is_sorted_id(root));
   cout << "PASSED" << endl;
 }
 
@@ -120,7 +109,6 @@ int main()
       << "=== Running Unit Tests for UAS ===" << endl
       << endl;
 
-  test_compare_code();
   test_bst();
   test_avl();
 

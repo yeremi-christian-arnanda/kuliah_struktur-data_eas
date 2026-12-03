@@ -19,14 +19,12 @@ static node *insert_bst(node *n, product p)
     return new node(p);
   }
 
-  int cmp = compare_code(p.code, n->data.code);
-
-  if (cmp == 0)
+  if (p.id == n->data.id)
   {
     throw err_product_duplication("Terjadi duplikasi produk (BST).");
   }
 
-  if (cmp < 0)
+  if (p.id < n->data.id)
   {
     n->left = insert_bst(n->left, p);
     return n;
@@ -36,19 +34,17 @@ static node *insert_bst(node *n, product p)
   return n;
 }
 
-static node *get_by_code_bst(node *n, const string &code)
+static node *get_by_id_bst(node *n, int id)
 {
   node *curr = n;
   while (curr != nullptr)
   {
-    int cmp = compare_code(code, curr->data.code);
-
-    if (cmp == 0)
+    if (id == curr->data.id)
     {
       return curr;
     }
 
-    if (cmp < 0)
+    if (id < curr->data.id)
     {
       curr = curr->left;
       continue;
@@ -60,27 +56,26 @@ static node *get_by_code_bst(node *n, const string &code)
   return nullptr;
 }
 
-static node *delete_bst(node *n, const string &code)
+static node *delete_bst(node *n, int id)
 {
   if (n == nullptr)
   {
     return nullptr;
   }
 
-  int cmp = compare_code(code, n->data.code);
-
-  if (cmp < 0)
+  if (id < n->data.id)
   {
-    n->left = delete_bst(n->left, code);
+    n->left = delete_bst(n->left, id);
     return n;
   }
 
-  if (cmp > 0)
+  if (id > n->data.id)
   {
-    n->right = delete_bst(n->right, code);
+    n->right = delete_bst(n->right, id);
     return n;
   }
 
+  // id == n->data.id
   if (n->left == nullptr && n->right == nullptr)
   {
     delete n;
@@ -103,13 +98,13 @@ static node *delete_bst(node *n, const string &code)
 
   node *succ = get_min_node(n->right);
   n->data = succ->data;
-  n->right = delete_bst(n->right, succ->data.code);
+  n->right = delete_bst(n->right, succ->data.id);
   return n;
 }
 
-static bool update_bst(node *root, const string &code, string name = "", string category = "", int price = -1, int stock = -1)
+static bool update_bst(node *root, int id, string name = "", string category = "", int price = -1, int stock = -1)
 {
-  node *target = get_by_code_bst(root, code);
+  node *target = get_by_id_bst(root, id);
   if (target == nullptr)
   {
     return false;
