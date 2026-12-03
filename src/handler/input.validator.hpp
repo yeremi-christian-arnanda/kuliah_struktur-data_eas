@@ -2,6 +2,7 @@
 #define INPUT_VALIDATOR_HPP
 
 #include <iostream>
+#include <limits>
 #include <string>
 
 using std::cin;
@@ -30,7 +31,14 @@ static int input_int(const string &msg)
   while (true)
   {
     cout << msg;
-    cin >> val;
+    if (!(cin >> val))
+    {
+      cin.clear();
+      cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+      cout << "Input harus berupa angka. Coba lagi.\n\n";
+      continue;
+    }
+    cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     if (val < 0)
     {
@@ -44,22 +52,32 @@ static int input_int(const string &msg)
 
 static int input_int_opt(const string &msg)
 {
-  string val;
-  cout << msg;
-  std::getline(cin, val);
-
-  if (val.empty())
+  while (true)
   {
-    return -1;
-  }
+    string val;
+    cout << msg;
+    std::getline(cin, val);
 
-  int num = std::stoi(val);
-  if (num < 0)
-  {
-    return -1;
-  }
+    if (val.empty())
+    {
+      return -1;
+    }
 
-  return num;
+    try
+    {
+      int num = std::stoi(val);
+      if (num < 0)
+      {
+        cout << "Nilai tidak boleh negatif. Coba lagi.\n";
+        continue;
+      }
+      return num;
+    }
+    catch (...)
+    {
+      cout << "Input harus berupa angka (atau kosongkan untuk tidak mengubah).\n";
+    }
+  }
 }
 
 #endif

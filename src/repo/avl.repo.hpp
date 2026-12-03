@@ -2,6 +2,95 @@
 #define AVL_REPO_HPP
 
 #include "model.hpp"
+#include <vector>
+#include <string>
+
+using std::string;
+using std::to_string;
+using std::vector;
+
+static bool avl_track_rotations = false;
+static vector<string> avl_rotation_logs;
+
+static int avl_get_height(node *n)
+{
+  return n == nullptr ? 0 : 1 + max(avl_get_height(n->left), avl_get_height(n->right));
+}
+
+static int avl_count_nodes(node *n)
+{
+  return n == nullptr ? 0 : 1 + avl_count_nodes(n->left) + avl_count_nodes(n->right);
+}
+
+static int avl_assign_cols(node *n, int level, int &idx, int spacing, vector<string> &canvas)
+{
+  if (n == nullptr)
+    return -1;
+  int left_col = avl_assign_cols(n->left, level + 1, idx, spacing, canvas);
+  int my_col = idx * spacing;
+  idx++;
+  int right_col = avl_assign_cols(n->right, level + 1, idx, spacing, canvas);
+
+  int row = level * 2;
+  string label = to_string(n->data.id);
+  int start_col = my_col - (int)label.size() / 2;
+  for (int i = 0; i < (int)label.size(); i++)
+  {
+    int c = start_col + i;
+    if (c >= 0 && c < (int)canvas[row].size())
+      canvas[row][c] = label[i];
+  }
+  if (left_col != -1 && row + 1 < (int)canvas.size())
+  {
+    int slash_col = (my_col + left_col) / 2;
+    if (slash_col >= 0 && slash_col < (int)canvas[row + 1].size())
+      canvas[row + 1][slash_col] = '/';
+  }
+  if (right_col != -1 && row + 1 < (int)canvas.size())
+  {
+    int bslash_col = (my_col + right_col) / 2;
+    if (bslash_col >= 0 && bslash_col < (int)canvas[row + 1].size())
+      canvas[row + 1][bslash_col] = '\\';
+  }
+  return my_col;
+}
+
+static string capture_subtree_visual(node *root, const string &indent = "    ")
+{
+  if (root == nullptr)
+    return indent + "(kosong)\n";
+  int h = avl_get_height(root);
+  int total = avl_count_nodes(root);
+  int rows = h * 2 - 1;
+  int spacing = 4;
+  int width = total * spacing + 4;
+  vector<string> canvas(rows, string(width, ' '));
+  int idx = 0;
+  avl_assign_cols(root, 0, idx, spacing, canvas);
+
+  string out;
+  for (const string &line : canvas)
+  {
+    size_t last = line.find_last_not_of(' ');
+    if (last != string::npos)
+    {
+      out += indent + line.substr(0, last + 1) + "\n";
+    }
+  }
+  return out;
+}
+
+static void start_avl_rotation_tracking()
+{
+  avl_rotation_logs.clear();
+  avl_track_rotations = true;
+}
+
+static vector<string> stop_avl_rotation_tracking()
+{
+  avl_track_rotations = false;
+  return avl_rotation_logs;
+}
 
 static int get_height_avl(node *n)
 {
@@ -73,18 +162,68 @@ static node *rebalance_avl(node *n)
   {
     if (get_balance_avl(n->left) < 0)
     {
+      string before_vis = avl_track_rotations ? capture_subtree_visual(n) : "";
+      int left_id = n->left->data.id;
+      int node_id = n->data.id;
       n->left = left_rotate_avl(n->left);
+      node *res = right_rotate_avl(n);
+      if (avl_track_rotations)
+      {
+        string msg = "Rotasi LR (Left-Right): Left Rotate pada [" + to_string(left_id) + "], lalu Right Rotate pada [" + to_string(node_id) + "]\n";
+        msg += "  Sebelum:\n" + before_vis;
+        msg += "  Sesudah:\n" + capture_subtree_visual(res);
+        avl_rotation_logs.push_back(msg);
+      }
+      return res;
     }
-    return right_rotate_avl(n);
+    else
+    {
+      string before_vis = avl_track_rotations ? capture_subtree_visual(n) : "";
+      int node_id = n->data.id;
+      node *res = right_rotate_avl(n);
+      if (avl_track_rotations)
+      {
+        string msg = "Rotasi LL (Right Rotate) pada [" + to_string(node_id) + "]\n";
+        msg += "  Sebelum:\n" + before_vis;
+        msg += "  Sesudah:\n" + capture_subtree_visual(res);
+        avl_rotation_logs.push_back(msg);
+      }
+      return res;
+    }
   }
 
   if (bf < -1)
   {
     if (get_balance_avl(n->right) > 0)
     {
+      string before_vis = avl_track_rotations ? capture_subtree_visual(n) : "";
+      int right_id = n->right->data.id;
+      int node_id = n->data.id;
       n->right = right_rotate_avl(n->right);
+      node *res = left_rotate_avl(n);
+      if (avl_track_rotations)
+      {
+        string msg = "Rotasi RL (Right-Left): Right Rotate pada [" + to_string(right_id) + "], lalu Left Rotate pada [" + to_string(node_id) + "]\n";
+        msg += "  Sebelum:\n" + before_vis;
+        msg += "  Sesudah:\n" + capture_subtree_visual(res);
+        avl_rotation_logs.push_back(msg);
+      }
+      return res;
     }
-    return left_rotate_avl(n);
+    else
+    {
+      string before_vis = avl_track_rotations ? capture_subtree_visual(n) : "";
+      int node_id = n->data.id;
+      node *res = left_rotate_avl(n);
+      if (avl_track_rotations)
+      {
+        string msg = "Rotasi RR (Left Rotate) pada [" + to_string(node_id) + "]\n";
+        msg += "  Sebelum:\n" + before_vis;
+        msg += "  Sesudah:\n" + capture_subtree_visual(res);
+        avl_rotation_logs.push_back(msg);
+      }
+      return res;
+    }
   }
 
   return n;

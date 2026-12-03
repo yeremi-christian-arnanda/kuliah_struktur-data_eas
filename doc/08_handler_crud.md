@@ -218,3 +218,23 @@ static void delete_product(node *&bst, node *&avl)
 }
 ```
 - Memastikan barang yang ingin dihapus ada di memori, lalu menghapusnya secara sinkron dari pohon BST dan AVL Tree.
+
+
+---
+
+## 5. Utilitas Visualisasi Tree, Langkah Node & Perbandingan (`tree_visual.hpp`)
+
+Untuk mendukung pemahaman struktur data BST dan AVL secara langsung di terminal dengan tampilan yang modern sederhana, ditambahkan berkas `src/handler/tree_visual.hpp` yang menyediakan:
+
+1. **`print_tree(node *root, const string &title)`**:
+   - Menampilkan struktur tree BST dan AVL menggunakan karakter ASCII (`/`, `\`, `|`, `[id]`).
+   - Ditampilkan pada operasi **View (`select_all`)**, **Create**, **Update**, dan **Delete** (menunjukkan kondisi tree terbaru setelah operasi).
+2. **`trace_node_steps(node *root, int id, const string &tree_name, const string &action_label)`**:
+   - Mencatat dan menampilkan jalur langkah node dari `Root` menuju node target (misalnya `Root[3] -> Kanan[5] -> Sisip [6] (2 langkah)`).
+   - Ditampilkan pada operasi **Search (`select`)**, **Create**, **Update**, dan **Delete**.
+3. **`print_bst_avl_comparison(node *bst, node *avl, int bst_steps, int avl_steps, const string &op_label)`**:
+   - Menampilkan tabel perbandingan singkat antara **BST** dan **AVL Tree** pada setiap operasi, meliputi:
+     - Tinggi Tree (`Height`)
+     - Jumlah Node
+     - Langkah Traversal (pada operasi Search, Create, Update, Delete)
+     - Status Keseimbangan (`Tidak otomatis` vs `Seimbang (O(log n))`)

@@ -5,6 +5,7 @@
 #include "../repo/bst.repo.hpp"
 #include "../repo/avl.repo.hpp"
 #include "input.validator.hpp"
+#include "tree_visual.hpp"
 
 using std::cout;
 
@@ -38,6 +39,9 @@ static void update_product(node *bst, node *avl)
   int price = input_int_opt("Harga baru    : ");
   int stock = input_int_opt("Stok baru     : ");
 
+  int bst_steps = 0, avl_steps = 0;
+  trace_both_trees(bst, avl, id, "Update", "Perbarui", bst_steps, avl_steps);
+
   bool ok_bst = update_bst(bst, id, name, category, price, stock);
   bool ok_avl = update_avl(avl, id, name, category, price, stock);
 
@@ -47,7 +51,10 @@ static void update_product(node *bst, node *avl)
     return;
   }
 
-  cout << "\nKomponen berhasil diperbarui pada BST dan AVL.\n";
+  cout << "\nKomponen berhasil diperbarui pada BST dan AVL.\n\n";
+  print_tree(bst, "Struktur Tree Terbaru (BST)");
+  print_tree(avl, "Struktur Tree Terbaru (AVL)");
+  print_bst_avl_comparison(bst, avl, bst_steps, avl_steps, "Update");
 }
 
 #endif
